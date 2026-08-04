@@ -1,10 +1,11 @@
 package com.pashumitra.controller;
 
-import com.pashumitra.dto.request.LoginRequest;
-import com.pashumitra.dto.request.RegisterRequest;
-import com.pashumitra.dto.response.ApiResponse;
-import com.pashumitra.dto.response.UserResponse;
-import com.pashumitra.entity.User;
+import com.pashumitra.dto.ApiResponse;
+import com.pashumitra.dto.LoginRequest;
+import com.pashumitra.dto.RegisterRequest;
+import com.pashumitra.dto.UserResponse;
+import com.pashumitra.entity.Role;
+import com.pashumitra.entity.UserEntity;
 import com.pashumitra.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -33,7 +34,7 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
+    public ResponseEntity<List<UserEntity>> getAllUsers() {
 
         return ResponseEntity.ok(userService.getAllUsers());
     }
@@ -41,7 +42,7 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getUserById(@PathVariable Long id) {
 
-        User user = userService.getUserById(id);
+        UserEntity user = userService.getUserById(id);
 
         if (user == null) {
             return ResponseEntity.badRequest().body("User Not Found");
@@ -62,5 +63,29 @@ public class UserController {
     public ResponseEntity<ApiResponse> deleteUser(@PathVariable Long id) {
 
         return ResponseEntity.ok(userService.deleteUser(id));
+    }
+    @GetMapping("/filter")
+    public ResponseEntity<List<UserEntity>> filterUsers(
+
+            @RequestParam(required = false) String fullName,
+            @RequestParam(required = false) String mobile,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String village,
+            @RequestParam(required = false) String pincode,
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) Role role
+    ) {
+
+        return ResponseEntity.ok(
+                userService.filterUsers(
+                        fullName,
+                        mobile,
+                        email,
+                        village,
+                        pincode,
+                        state,
+                        role
+                )
+        );
     }
 }
