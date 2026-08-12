@@ -1,7 +1,7 @@
-
 package com.pashumitra.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,7 +29,6 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
     @Column(
             name = "user_id",
             nullable = false,
@@ -38,56 +37,39 @@ public class UserEntity {
     )
     private UUID userId;
 
-
     @Column(nullable = false)
     private String fullName;
-
 
     @Column(nullable = false, unique = true)
     private String mobile;
 
-
     @Column(nullable = false, unique = true)
     private String email;
-
 
     @Column(nullable = false)
     private String village;
 
-
     @Column(nullable = false)
     private String state;
-
 
     @Column(nullable = false)
     private String pincode;
 
-    @Column(
-            name = "keycloak_id",
-            unique = true
-    )
-    private String keycloakId;
-
-
-    @Column(nullable = true)
+    @Column(nullable = false)
     private String password;
-
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
 
-
     @Column(nullable = false)
     private boolean active;
-
 
     @Column(nullable = false)
     private boolean deleted;
 
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
-
 
     @PrePersist
     public void prePersist() {
@@ -99,5 +81,4 @@ public class UserEntity {
         active = true;
         deleted = false;
     }
-
 }

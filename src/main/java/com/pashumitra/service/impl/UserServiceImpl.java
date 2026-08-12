@@ -8,15 +8,18 @@ import com.pashumitra.entity.Role;
 import com.pashumitra.entity.UserEntity;
 import com.pashumitra.mapper.UserMapper;
 import com.pashumitra.repository.UserRepository;
-import com.pashumitra.service.KeycloakService;
+import com.pashumitra.security.JwtService;
 import com.pashumitra.service.UserService;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import java.util.ArrayList;
+import com.pashumitra.dto.UserFilterRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
-
 import java.util.List;
-import java.util.Map;
+
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -26,13 +29,14 @@ public class UserServiceImpl implements UserService {
     private UserRepository userRepository;
 
     @Autowired
-    private KeycloakService keycloakService;
+    private JwtService jwtService;
 
 
     @Override
     public ApiResponse register(RegisterRequest request) {
 
         try {
+
 
             if (userRepository.existsByEmail(request.getEmail())) {
 
@@ -46,10 +50,10 @@ public class UserServiceImpl implements UserService {
                         "Mobile number already exists");
 
             }
+
             UserEntity user = UserMapper.toEntity(request);
-            String keycloakId =
-                    keycloakService.createUser(request);
-            user.setKeycloakId(keycloakId);
+            user.setPassword(request.getPassword());
+            userRepository.save(user);
             user.setPassword(request.getPassword());
             userRepository.save(user);
             return new ApiResponse(true,
@@ -58,9 +62,6 @@ public class UserServiceImpl implements UserService {
 
         } catch (Exception e) {
 
-//            throw new RuntimeException(
-//                    "Unable to Register user. Please try again."
-//            );
             e.printStackTrace();
             throw new RuntimeException("Unable to Register user. Please try again.", e);
         }
@@ -85,50 +86,41 @@ public class UserServiceImpl implements UserService {
                 return null;
 
             }
-//            boolean authenticated =
-//                    keycloakService.loginUser(request);
-//
-//            if(!authenticated){
-//
-//                return null;
-//
-//            }
-            Map<String, Object> tokenResponse =
-                    keycloakService.loginUser(request);
 
-            if (tokenResponse == null) {
+            UserDetails userDetails = User.builder()
+                    .username(user.getEmail())
+                    .password(user.getPassword())
+                    .authorities(new ArrayList<>())
+                    .build();
 
-                return null;
+            String token = jwtService.generateToken(userDetails);
 
+            if (token == null || token.isEmpty()) {
+                throw new RuntimeException("Token generation failed");
             }
-//            if (!user.getPassword()
-//                    .equals(request.getPassword())) {
-//                return null;
-//
-//            }
+
+            UserResponse response = UserMapper.toResponse(user);
+
+            response.setAccessToken(token);
 
             user.setLastLogin(LocalDateTime.now());
 
             userRepository.save(user);
 
-//            return UserMapper.toResponse(user);
-            UserResponse response = UserMapper.toResponse(user);
-
-            response.setAccessToken(
-                    (String) tokenResponse.get("access_token"));
-
-            response.setRefreshToken(
-                    (String) tokenResponse.get("refresh_token"));
-
             return response;
-        } catch (Exception e) {
+        }
 
-
+        catch (Exception e) {
             throw new RuntimeException(
                     "Unable to login. Please try again."
             );
         }
-
+    }
+    @Override
+    public UserEntity findByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
     }
 
     @Override
@@ -154,6 +146,7 @@ public class UserServiceImpl implements UserService {
             );
         }
     }
+
     @Override
     public ApiResponse updateUser(Long id, RegisterRequest request) {
 
@@ -196,8 +189,6 @@ public class UserServiceImpl implements UserService {
             if (user == null) {
                 return new ApiResponse(false,
                         "User Not Found");
-
-
             }
             user.setDeleted(true);
             user.setActive(false);
@@ -210,31 +201,30 @@ public class UserServiceImpl implements UserService {
             );
         }
     }
+
     @Override
-    public List<UserEntity> filterUsers(
-            String fullName,
-            String mobile,
-            String email,
-            String village,
-            String pincode,
-            String state,
-            Role role) {
+    public List<UserEntity> filterUsers(UserFilterRequest request) {
+
         try {
+
             return userRepository.filterUsers(
-                    fullName,
-                    mobile,
-                    email,
-                    village,
-                    pincode,
-                    state,
-                    role
+                    request.getFullName(),
+                    request.getMobile(),
+                    request.getEmail(),
+                    request.getVillage(),
+                    request.getPincode(),
+                    request.getState(),
+                    request.getRole()
             );
+
         } catch (Exception e) {
+
             throw new RuntimeException(
-                    "Unable to filter users."
+                    "Unable to filter users.",
+                    e
             );
         }
-
     }
-
 }
+
+

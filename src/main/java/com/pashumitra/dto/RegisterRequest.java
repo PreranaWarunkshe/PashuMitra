@@ -81,6 +81,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.Email;
 
 @Data
 @NoArgsConstructor
@@ -102,10 +103,7 @@ public class RegisterRequest {
     private String mobile;
 
     @NotBlank(message = "Email is required")
-    @Pattern(
-            regexp = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$",
-            message = "Enter a valid email address"
-    )
+    @Email(message = "Enter a valid email address")
     private String email;
 
     @NotBlank(message = "Village is required")

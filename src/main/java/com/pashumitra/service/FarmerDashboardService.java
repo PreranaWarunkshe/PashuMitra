@@ -37,54 +37,49 @@ public interface FarmerDashboardService {
 
     ApiResponse cancelAppointment(Long appointmentId);
 
+   // Vaccination
 
+    VaccinationResponse addVaccination(String userId,
+                                       VaccinationRequest request);
 
-//    // Vaccination
-//
-//    VaccinationResponse addVaccination(String userId,
-//                                       VaccinationRequest request);
-//
-//    List<VaccinationResponse> getVaccinations(String userId);
-//
-//    VaccinationResponse updateVaccination(Long vaccinationId,
-//                                          VaccinationRequest request);
-//
-//    ApiResponse deleteVaccination(Long vaccinationId);
-//
+    List<VaccinationResponse> getAllVaccinations(String userId);
+
+    VaccinationResponse getVaccinationById(Long vaccinationId);
+
+    VaccinationResponse updateVaccination(Long vaccinationId,
+                                          VaccinationRequest request);
+
+    ApiResponse deleteVaccination(Long vaccinationId);
+
 //    // Health History
-//
-//    HealthHistoryResponse addHealthHistory(String userId,
-//                                           HealthHistoryRequest request);
-//
-//    List<HealthHistoryResponse> getHealthHistory(String userId);
-//
-//    HealthHistoryResponse updateHealthHistory(Long historyId,
-//                                              HealthHistoryRequest request);
-//
-//    ApiResponse deleteHealthHistory(Long historyId);
-//
+
+    HealthHistoryResponse addHealthRecord(String userId, HealthHistoryRequest request);
+
+    List<HealthHistoryResponse> getAllHealthRecords(String userId);
+
+    HealthHistoryResponse getHealthRecordById(Long healthRecordId);
+
+    HealthHistoryResponse updateHealthRecord(Long healthRecordId,
+                                             HealthHistoryRequest request);
+
+    ApiResponse deleteHealthRecord(Long healthRecordId);
 //    // Reports
-//
-//    List<ReportResponse> getReports(String userId);
-//
-//    ReportResponse getReportById(Long reportId);
-//
+
+    List<ReportResponse> getReports(String userId);
+
+    ReportResponse getReportById(Long reportId);
+
 //    // Notifications
-//
-//    List<NotificationResponse> getNotifications(String userId);
-//
-//    ApiResponse markNotificationAsRead(Long notificationId);
-//
-//    ApiResponse deleteNotification(Long notificationId);
-//
+
+    List<NotificationResponse> getNotifications(String userId);
+
+    ApiResponse markNotificationAsRead(Long notificationId);
+
+    ApiResponse deleteNotification(Long notificationId);
+
 //    // Profile
-//
-//    ProfileResponse getProfile(String userId);
-//
-//    ProfileResponse updateProfile(String userId,
-//                                  ProfileRequest request);
-//
-//    ApiResponse changePassword(String userId,
-//                               ChangePasswordRequest request);
-//
+
+    ProfileResponse getProfile(String userId);
+    ProfileResponse updateProfile(String userId, ProfileRequest request);
+    ApiResponse changePassword(String userId, ChangePasswordRequest request);
 }

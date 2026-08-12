@@ -45,8 +45,14 @@ public class AnimalEntity {
 
     private String photoUrl;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean deleted = false;
+
     // Relationship with Farmer (User)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "farmer_id", nullable = false)
     private UserEntity farmer;
+
+
 }

@@ -17,7 +17,7 @@ public class FarmerDashboardController {
 
     private final FarmerDashboardService farmerDashboardService;
 
-    // ================= Dashboard =================
+    //  Dashboard
 
     @GetMapping("/dashboard")
     public ResponseEntity<FarmerDashboardResponse> getDashboard(Authentication authentication) {
@@ -29,7 +29,7 @@ public class FarmerDashboardController {
         );
     }
 
-    // ================= Animal =================
+    // Animal
 
     @PostMapping("/animals")
     public ResponseEntity<AnimalResponse> addAnimal(
@@ -42,7 +42,6 @@ public class FarmerDashboardController {
                 farmerDashboardService.addAnimal(userId, request)
         );
     }
-
     @GetMapping("/animals")
     public ResponseEntity<List<AnimalResponse>> getAllAnimals(
             Authentication authentication) {
@@ -72,7 +71,6 @@ public class FarmerDashboardController {
                 farmerDashboardService.updateAnimal(id, request)
         );
     }
-
     @DeleteMapping("/animals/{id}")
     public ResponseEntity<ApiResponse> deleteAnimal(
             @PathVariable Long id) {
@@ -83,7 +81,7 @@ public class FarmerDashboardController {
     }
 
 
-     // Appointment
+    // Appointment
 
     @PostMapping("/appointments")
     public ResponseEntity<AppointmentResponse> bookAppointment(
@@ -136,103 +134,194 @@ public class FarmerDashboardController {
         );
     }
 //    //  Vaccination
-//
-//    @PostMapping("/vaccinations")
-//    public ResponseEntity<ApiResponse> addVaccination(
-//            @RequestBody VaccinationRequest request) {
-//
-//        return ResponseEntity.ok(
-//                farmerDashboardService.addVaccination(request));
-//    }
-//
-//    @GetMapping("/vaccinations")
-//    public ResponseEntity<List<VaccinationResponse>> getVaccinations() {
-//        return ResponseEntity.ok(
-//                farmerDashboardService.getVaccinations());
-//    }
-//
-//    @PutMapping("/vaccinations/{id}")
-//    public ResponseEntity<ApiResponse> updateVaccination(
-//            @PathVariable Long id,
-//            @RequestBody VaccinationRequest request) {
-//
-//        return ResponseEntity.ok(
-//                farmerDashboardService.updateVaccination(id, request));
-//    }
-//
-//    @DeleteMapping("/vaccinations/{id}")
-//    public ResponseEntity<ApiResponse> deleteVaccination(
-//            @PathVariable Long id) {
-//
-//        return ResponseEntity.ok(
-//                farmerDashboardService.deleteVaccination(id));
-//    }
-//
-//    // Health History
-//
-//    @PostMapping("/health-history")
-//    public ResponseEntity<ApiResponse> addHealthHistory(
-//            @RequestBody HealthHistoryRequest request) {
-//
-//        return ResponseEntity.ok(
-//                farmerDashboardService.addHealthHistory(request));
-//    }
-//
-//    @GetMapping("/health-history")
-//    public ResponseEntity<List<HealthHistoryResponse>> getHealthHistory() {
-//        return ResponseEntity.ok(
-//                farmerDashboardService.getHealthHistory());
-//    }
-//
+
+    @PostMapping("/vaccinations")
+    public ResponseEntity<VaccinationResponse> addVaccination(
+            Authentication authentication,
+            @RequestBody VaccinationRequest request) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.addVaccination(userId, request)
+        );
+    }
+
+    @GetMapping("/vaccinations")
+    public ResponseEntity<List<VaccinationResponse>> getVaccinations(
+            Authentication authentication) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.getAllVaccinations(userId)
+        );
+    }
+    @GetMapping("/vaccinations/{id}")
+    public ResponseEntity<VaccinationResponse> getVaccination(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.getVaccinationById(id)
+        );
+    }
+    @PutMapping("/vaccinations/{id}")
+    public ResponseEntity<VaccinationResponse> updateVaccination(
+            @PathVariable Long id,
+            @RequestBody VaccinationRequest request) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.updateVaccination(id, request)
+        );
+    }
+
+    @DeleteMapping("/vaccinations/{id}")
+    public ResponseEntity<ApiResponse> deleteVaccination(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.deleteVaccination(id)
+        );
+    }
+    // Health History
+    @PostMapping("/health-history")
+    public ResponseEntity<HealthHistoryResponse> addHealthRecord(
+            Authentication authentication,
+            @RequestBody HealthHistoryRequest request) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.addHealthRecord(userId, request)
+        );
+    }
+
+    @GetMapping("/health-history")
+    public ResponseEntity<List<HealthHistoryResponse>> getAllHealthRecords(
+            Authentication authentication) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.getAllHealthRecords(userId)
+        );
+    }
+
+    @GetMapping("/health-history/{id}")
+    public ResponseEntity<HealthHistoryResponse> getHealthRecordById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.getHealthRecordById(id)
+        );
+    }
+
+    @PutMapping("/health-history/{id}")
+    public ResponseEntity<HealthHistoryResponse> updateHealthRecord(
+            @PathVariable Long id,
+            @RequestBody HealthHistoryRequest request) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.updateHealthRecord(id, request)
+        );
+    }
+
+    @DeleteMapping("/health-history/{id}")
+    public ResponseEntity<ApiResponse> deleteHealthRecord(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.deleteHealthRecord(id)
+        );
+    }
 //    // Reports
-//
-//    @GetMapping("/reports")
-//    public ResponseEntity<List<ReportResponse>> getReports() {
-//        return ResponseEntity.ok(
-//                farmerDashboardService.getReports());
-//    }
-//
-//    @GetMapping("/reports/{id}")
-//    public ResponseEntity<ReportResponse> getReport(@PathVariable Long id) {
-//        return ResponseEntity.ok(
-//                farmerDashboardService.getReport(id));
-//    }
-//
-//    // Profile
-//
-//    @GetMapping("/profile")
-//    public ResponseEntity<ProfileResponse> getProfile() {
-//        return ResponseEntity.ok(
-//                farmerDashboardService.getProfile());
-//    }
-//
-//    @PutMapping("/profile")
-//    public ResponseEntity<ApiResponse> updateProfile(
-//            @RequestBody ProfileRequest request) {
-//
-//        return ResponseEntity.ok(
-//                farmerDashboardService.updateProfile(request));
-//    }
-//
-//    @PutMapping("/change-password")
-//    public ResponseEntity<ApiResponse> changePassword(
-//            @RequestBody ChangePasswordRequest request) {
-//
-//        return ResponseEntity.ok(
-//                farmerDashboardService.changePassword(request));
-//    }
-//
-//    //  Notification
-//
-//    @GetMapping("/notifications")
-//    public ResponseEntity<List<NotificationResponse>> getNotifications() {
-//        return ResponseEntity.ok(
-//                farmerDashboardService.getNotifications());
-//    }
-//
-//    @PutMapping("/notifications/{id}/read")
-//    public ResponseEntity<ApiResponse> markAsRead(@PathVariable Long id) {
-//        return ResponseEntity.ok(
-//                farmerDashboardService.markAsRead(id));
-//    }
+
+    @GetMapping("/reports")
+    public ResponseEntity<List<ReportResponse>> getAllReports(
+            Authentication authentication) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.getReports(userId)
+        );
+    }
+
+
+    // Get Report By Id
+    @GetMapping("/reports/{reportId}")
+    public ResponseEntity<ReportResponse> getReportById(
+            @PathVariable Long reportId) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.getReportById(reportId)
+        );
+    }
+  // Profile
+    @GetMapping("/profile")
+    public ResponseEntity<ProfileResponse> getProfile(
+            Authentication authentication) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.getProfile(userId)
+        );
+    }
+
+
+    // Update Profile
+    @PutMapping("/profile")
+    public ResponseEntity<ProfileResponse> updateProfile(
+            Authentication authentication,
+            @RequestBody ProfileRequest request) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.updateProfile(userId, request)
+        );
+    }
+    // Change Password
+    @PutMapping("/change-password")
+    public ResponseEntity<ApiResponse> changePassword(
+            Authentication authentication,
+            @RequestBody ChangePasswordRequest request) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.changePassword(userId, request)
+        );
+    }
+  //  Notification
+
+    @GetMapping("/notifications")
+    public ResponseEntity<List<NotificationResponse>> getNotifications(
+            Authentication authentication) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                farmerDashboardService.getNotifications(userId)
+        );
+    }
+    // Mark Notification As Read
+    @PutMapping("/notifications/{id}/read")
+    public ResponseEntity<ApiResponse> markNotificationAsRead(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.markNotificationAsRead(id)
+        );
+    }
+    // Delete Notification
+    @DeleteMapping("/notifications/{id}")
+    public ResponseEntity<ApiResponse> deleteNotification(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                farmerDashboardService.deleteNotification(id)
+        );
+    }
 }

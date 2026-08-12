@@ -18,8 +18,6 @@ public class FarmerDashboardResponse {
     private String village;
 
     private String state;
-
-
     private Long totalAnimals;
 
 //    private Long totalAppointments;
