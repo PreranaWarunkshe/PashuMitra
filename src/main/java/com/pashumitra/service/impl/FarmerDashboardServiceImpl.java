@@ -5,6 +5,7 @@ import com.pashumitra.entity.*;
 import com.pashumitra.mapper.FarmerDashboardMapper;
 import com.pashumitra.repository.*;
 import com.pashumitra.service.FarmerDashboardService;
+import com.pashumitra.service.NotificationService;
 import com.pashumitra.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final FarmerDashboardMapper mapper;
+    private final NotificationService notificationService;
 
     //  Dashboard
 
@@ -71,9 +73,10 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
                     .age(request.getAge())
                     .gender(request.getGender())
                     .weight(request.getWeight())
-                    .color(request.getColor())
                     .tagNumber(request.getTagNumber())
                     .healthStatus(request.getHealthStatus())
+                    .vaccinated(request.getVaccinated())
+                    .vaccinationDate(request.getVaccinationDate())
                     .photoUrl(request.getPhotoUrl())
                     .farmer(farmer)
                     .build();
@@ -146,7 +149,6 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
             animal.setAge(request.getAge());
             animal.setGender(request.getGender());
             animal.setWeight(request.getWeight());
-            animal.setColor(request.getColor());
             animal.setTagNumber(request.getTagNumber());
             animal.setHealthStatus(request.getHealthStatus());
             animal.setPhotoUrl(request.getPhotoUrl());
@@ -162,8 +164,6 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
     }
 
 //  Delete Animal
-
-
     @Override
     public ApiResponse deleteAnimal(Long animalId) {
 
@@ -218,6 +218,12 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
 
             AppointmentEntity savedAppointment =
                     appointmentRepository.save(appointment);
+            notificationService.createNotification(
+                    doctor.getId(),
+                    "New Appointment",
+                    "Farmer " + farmer.getFullName()
+                            + " has booked a new appointment."
+            );
 
             return mapper.toAppointmentResponse( savedAppointment);
 
@@ -247,9 +253,7 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
             throw new RuntimeException(e.getMessage());
         }
     }
-
 //  Get Appointment By Id
-
     @Override
     public AppointmentResponse getAppointmentById(Long appointmentId) {
 
@@ -271,18 +275,12 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
     public AppointmentResponse updateAppointment(
             Long appointmentId,
             AppointmentRequest request) {
-
         try {
-
             AppointmentEntity appointment = appointmentRepository
                     .findById(appointmentId)
                     .orElseThrow(() ->
                             new RuntimeException("Appointment not found"));
-
-            // Existing farmer
             UserEntity farmer = appointment.getFarmer();
-
-            // Find animal
             AnimalEntity animal = animalRepository
                     .findById(request.getAnimalId())
                     .orElseThrow(() ->
@@ -453,42 +451,46 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
     //  Add Health Record
 
     @Override
-    public HealthHistoryResponse addHealthRecord(String userId,
-                                                 HealthHistoryRequest request) {
+    public HealthHistoryResponse addHealthRecord(
+            String userId,
+            HealthHistoryRequest request) {
 
         try {
+            UserEntity farmer = userService.findByEmail(userId);
             AnimalEntity animal = animalRepository.findById(request.getAnimalId())
-                    .orElseThrow(() -> new RuntimeException("Animal not found"));
-
-            HealthHistoryEntity healthHistory = HealthHistoryEntity.builder()
-                    .animal(animal)
-                    .disease(request.getDisease())
-                    .symptoms(request.getSymptoms())
-                    .diagnosis(request.getDiagnosis())
-                    .treatment(request.getTreatment())
-                    .medicine(request.getMedicine())
-                    .doctorName(request.getDoctorName())
-                    .visitDate(request.getVisitDate())
-                    .nextVisitDate(request.getNextVisitDate())
-                    .remarks(request.getRemarks())
-                    .build();
-
-            HealthHistoryEntity savedRecord = healthHistoryRepository.save(healthHistory);
-            return mapper.toHealthHistoryResponse( savedRecord);
+                    .orElseThrow(() ->
+                            new RuntimeException("Animal not found"));
+            if (!animal.getFarmer().getId().equals(farmer.getId())) {
+                throw new RuntimeException(
+                        "You are not authorized to add health record for this animal"
+                );
+            }
+            HealthHistoryEntity healthHistory =
+                    HealthHistoryEntity.builder()
+                            .animal(animal)
+                            .disease(request.getDisease())
+                            .symptoms(request.getSymptoms())
+                            .diagnosis(request.getDiagnosis())
+                            .treatment(request.getTreatment())
+                            .medicine(request.getMedicine())
+                            .doctorName(request.getDoctorName())
+                            .visitDate(request.getVisitDate())
+                            .nextVisitDate(request.getNextVisitDate())
+                            .remarks(request.getRemarks())
+                            .build();
+            HealthHistoryEntity savedRecord =
+                    healthHistoryRepository.save(healthHistory);
+            return mapper.toHealthHistoryResponse(savedRecord);
 
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
     }
-
-
 // ================= Get All Health Records =================
 
     @Override
     public List<HealthHistoryResponse> getAllHealthRecords(String userId) {
-
         try {
-
             UserEntity farmer = userService.findByEmail(userId);
             List<HealthHistoryEntity> healthRecords =
                     healthHistoryRepository.findByAnimalFarmer(farmer);
@@ -502,6 +504,8 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
             throw new RuntimeException(e.getMessage());
         }
     }
+
+
     // ================= Get Health Record By Id =================
 
     @Override
@@ -517,7 +521,6 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
             throw new RuntimeException(e.getMessage());
         }
     }
-
 
 // Update Health Record
 
@@ -613,93 +616,93 @@ public class FarmerDashboardServiceImpl implements FarmerDashboardService {
 
         }
     }
-    @Override
-    public List<NotificationResponse> getNotifications(String userId) {
-
-        try {
-            UserEntity farmer = userService.findByEmail(userId);
-//            UserEntity farmer = userRepository
-//                    .findByIdAndDeletedFalse(Long.parseLong(userId))
-//                    .orElseThrow(() -> new RuntimeException("Farmer not found"));
-            List<NotificationEntity> notifications =
-                    notificationRepository.findByUser(farmer);
-            return notifications.stream()
-                    .filter(notification -> !Boolean.TRUE.equals( notification.getDeleted()))
-                    .map(mapper::toNotificationResponse)
-                    .toList();
-
+//    @Override
+//    public List<NotificationResponse> getNotifications(String userId) {
+//
+//        try {
+//            UserEntity farmer = userService.findByEmail(userId);
+////            UserEntity farmer = userRepository
+////                    .findByIdAndDeletedFalse(Long.parseLong(userId))
+////                    .orElseThrow(() -> new RuntimeException("Farmer not found"));
+//            List<NotificationEntity> notifications =
+//                    notificationRepository.findByUser(farmer);
 //            return notifications.stream()
-//                    .map(notification ->
+//                    .filter(notification -> !Boolean.TRUE.equals( notification.getDeleted()))
+//                    .map(mapper::toNotificationResponse)
+//                    .toList();
 //
-//                            NotificationResponse.builder()
-//                                    .id(notification.getId())
-//                                    .title(notification.getTitle())
-//                                    .message(notification.getMessage())
-//                                    .isRead(notification.isRead())
-//                                    .createdAt(notification.getCreatedAt())
-//                                    .build()
+////            return notifications.stream()
+////                    .map(notification ->
+////
+////                            NotificationResponse.builder()
+////                                    .id(notification.getId())
+////                                    .title(notification.getTitle())
+////                                    .message(notification.getMessage())
+////                                    .isRead(notification.isRead())
+////                                    .createdAt(notification.getCreatedAt())
+////                                    .build()
+////
+////                    ).toList();
 //
-//                    ).toList();
-
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
-        }
-    }
-// Mark Notification As Read
-
-    @Override
-    public ApiResponse markNotificationAsRead(Long notificationId) {
-
-        try {
-
-            NotificationEntity notification = notificationRepository.findById(notificationId)
-                    .orElseThrow(() -> new RuntimeException("Notification not found"));
-
-            notification.setRead(true);
-
-            notificationRepository.save(notification);
-
-            return ApiResponse.builder()
-                    .success(true)
-                    .message("Notification marked as read successfully")
-                    .build();
-
-        } catch (Exception e) {
-
-            return ApiResponse.builder()
-                    .success(false)
-                    .message(e.getMessage())
-                    .build();
-        }
-    }
-
-
-// Delete Notification
-
-    @Override
-    public ApiResponse deleteNotification(Long notificationId) {
-
-        try {
-
-            NotificationEntity notification = notificationRepository.findById(notificationId)
-                    .orElseThrow(() -> new RuntimeException("Notification not found"));
-
-            notification.setDeleted(true);
-            notificationRepository.save(notification);
-
-            return ApiResponse.builder()
-                    .success(true)
-                    .message("Notification deleted successfully")
-                    .build();
-
-        } catch (Exception e) {
-
-            return ApiResponse.builder()
-                    .success(false)
-                    .message(e.getMessage())
-                    .build();
-        }
-    }
+//        } catch (Exception e) {
+//            throw new RuntimeException(e.getMessage());
+//        }
+//    }
+//// Mark Notification As Read
+//
+//    @Override
+//    public ApiResponse markNotificationAsRead(Long notificationId) {
+//
+//        try {
+//
+//            NotificationEntity notification = notificationRepository.findById(notificationId)
+//                    .orElseThrow(() -> new RuntimeException("Notification not found"));
+//
+//            notification.setRead(true);
+//
+//            notificationRepository.save(notification);
+//
+//            return ApiResponse.builder()
+//                    .success(true)
+//                    .message("Notification marked as read successfully")
+//                    .build();
+//
+//        } catch (Exception e) {
+//
+//            return ApiResponse.builder()
+//                    .success(false)
+//                    .message(e.getMessage())
+//                    .build();
+//        }
+//    }
+//
+//
+//// Delete Notification
+//
+//    @Override
+//    public ApiResponse deleteNotification(Long notificationId) {
+//
+//        try {
+//
+//            NotificationEntity notification = notificationRepository.findById(notificationId)
+//                    .orElseThrow(() -> new RuntimeException("Notification not found"));
+//
+//            notification.setDeleted(true);
+//            notificationRepository.save(notification);
+//
+//            return ApiResponse.builder()
+//                    .success(true)
+//                    .message("Notification deleted successfully")
+//                    .build();
+//
+//        } catch (Exception e) {
+//
+//            return ApiResponse.builder()
+//                    .success(false)
+//                    .message(e.getMessage())
+//                    .build();
+//        }
+//    }
     //  Get Profile
 
     @Override

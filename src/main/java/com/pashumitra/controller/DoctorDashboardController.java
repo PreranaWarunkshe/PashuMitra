@@ -1,14 +1,14 @@
 package com.pashumitra.controller;
 
-
-import com.pashumitra.dto.AppointmentRequest;
 import com.pashumitra.dto.AppointmentResponse;
 import com.pashumitra.dto.DoctorDashboardResponse;
-import com.pashumitra.dto.HealthRecordResponse;
-
+import com.pashumitra.dto.DoctorProfileRequest;
+import com.pashumitra.dto.DoctorProfileResponse;
+import com.pashumitra.dto.HealthHistoryResponse;
+import com.pashumitra.dto.HealthReportResponse;
 import com.pashumitra.service.DoctorDashboardService;
+
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,136 +23,143 @@ public class DoctorDashboardController {
             DoctorDashboardService doctorDashboardService) {
         this.doctorDashboardService = doctorDashboardService;
     }
-    // DOCTOR DASHBOARD
+
+    // =========================================================
+    // 1. DOCTOR DASHBOARD
+    // =========================================================
+
     @GetMapping("/dashboard")
-    public ResponseEntity<DoctorDashboardResponse> getDashboard(
-            Authentication authentication) {
-
-        String doctorId = authentication.getName();
+    public ResponseEntity<DoctorDashboardResponse> getDashboard() {
 
         return ResponseEntity.ok(
-                doctorDashboardService.getDashboard(doctorId)
+                doctorDashboardService.getDashboard()
         );
     }
-    // APPOINTMENTS
-    // Get all appointments of logged-in doctor
+
+    // =========================================================
+    // 2. GET ALL APPOINTMENTS
+    // =========================================================
+
     @GetMapping("/appointments")
-    public ResponseEntity<List<AppointmentResponse>> getAppointments(
-            Authentication authentication) {
-
-        String doctorId = authentication.getName();
+    public ResponseEntity<List<AppointmentResponse>> getAppointments() {
 
         return ResponseEntity.ok(
-                doctorDashboardService.getAppointments(doctorId)
+                doctorDashboardService.getAppointments()
         );
     }
 
+    // =========================================================
+    // 3. GET APPOINTMENT BY ID
+    // =========================================================
 
-    // Get single appointment
-    @GetMapping("/appointments/{appointmentId}")
+    @GetMapping("/appointments/{id}")
     public ResponseEntity<AppointmentResponse> getAppointmentById(
-            @PathVariable Long appointmentId) {
+            @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                doctorDashboardService.getAppointmentById(
-                        appointmentId
-                )
+                doctorDashboardService.getAppointmentById(id)
         );
     }
-    // Accept appointment
-    @PutMapping("/appointments/{appointmentId}/accept")
+
+    // =========================================================
+    // 4. ACCEPT APPOINTMENT
+    // =========================================================
+
+    @PutMapping("/appointments/{id}/accept")
     public ResponseEntity<AppointmentResponse> acceptAppointment(
-            @PathVariable Long appointmentId) {
+            @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                doctorDashboardService.acceptAppointment(
-                        appointmentId
-                )
+                doctorDashboardService.acceptAppointment(id)
         );
     }
 
-    @PutMapping("/appointments/{appointmentId}/reject")
+    // =========================================================
+    // 5. REJECT APPOINTMENT
+    // =========================================================
+
+    @PutMapping("/appointments/{id}/reject")
     public ResponseEntity<AppointmentResponse> rejectAppointment(
-            @PathVariable Long appointmentId) {
+            @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                doctorDashboardService.rejectAppointment(
-                        appointmentId
-                )
+                doctorDashboardService.rejectAppointment(id)
         );
     }
-    @PutMapping("/appointments/{appointmentId}/reschedule")
-    public ResponseEntity<AppointmentResponse> rescheduleAppointment(
-            @PathVariable Long appointmentId,
-            @RequestBody AppointmentRequest request) {
 
-        return ResponseEntity.ok(
-                doctorDashboardService.rescheduleAppointment(
-                        appointmentId,
-                        request
-                )
-        );
-    }
-    @PutMapping("/appointments/{appointmentId}/complete")
+    // =========================================================
+    // 6. COMPLETE APPOINTMENT
+    // =========================================================
+
+    @PutMapping("/appointments/{id}/complete")
     public ResponseEntity<AppointmentResponse> completeAppointment(
-            @PathVariable Long appointmentId) {
+            @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                doctorDashboardService.completeAppointment(
-                        appointmentId
-                )
+                doctorDashboardService.completeAppointment(id)
         );
     }
-    // HEALTH RECORDS
-    @GetMapping("/health-records")
-    public ResponseEntity<List<HealthRecordResponse>> getHealthRecords(
-            Authentication authentication) {
 
-        String doctorId = authentication.getName();
+    // =========================================================
+    // 7. GET ANIMAL DETAILS
+    // =========================================================
 
-        return ResponseEntity.ok(
-                doctorDashboardService.getHealthRecords(
-                        doctorId
-                )
-        );
-    }
-    // Get health records of a particular animal
-    @GetMapping("/health-records/animal/{animalId}")
-    public ResponseEntity<List<HealthRecordResponse>> getAnimalHealthRecords(
+    @GetMapping("/animals/{animalId}")
+    public ResponseEntity<?> getAnimalDetails(
             @PathVariable Long animalId) {
 
         return ResponseEntity.ok(
-                doctorDashboardService.getAnimalHealthRecords(
-                        animalId
-                )
+                doctorDashboardService.getAnimalDetails(animalId)
         );
     }
-    // PROFILE
+
+    // =========================================================
+    // 8. GET ANIMAL HEALTH HISTORY
+    // =========================================================
+
+    @GetMapping("/animals/{animalId}/health-history")
+    public ResponseEntity<List<HealthHistoryResponse>> getHealthHistory(
+            @PathVariable Long animalId) {
+
+        return ResponseEntity.ok(
+                doctorDashboardService.getHealthHistory(animalId)
+        );
+    }
+
+    // =========================================================
+    // 9. GET HEALTH REPORTS
+    // =========================================================
+
+    @GetMapping("/reports")
+    public ResponseEntity<List<HealthReportResponse>> getHealthReports() {
+
+        return ResponseEntity.ok(
+                doctorDashboardService.getHealthReports()
+        );
+    }
+
+    // =========================================================
+    // 10. GET DOCTOR PROFILE
+    // =========================================================
+
     @GetMapping("/profile")
-    public ResponseEntity<?> getProfile(
-            Authentication authentication) {
-
-        String doctorId = authentication.getName();
+    public ResponseEntity<DoctorProfileResponse> getProfile() {
 
         return ResponseEntity.ok(
-                doctorDashboardService.getProfile(
-                        doctorId
-                )
+                doctorDashboardService.getProfile()
         );
     }
-    // Update logged-in doctor's profile
-    @PutMapping("/profile")
-    public ResponseEntity<?> updateProfile(
-            Authentication authentication,
-            @RequestBody Object request) {
 
-        String doctorId = authentication.getName();
+    // =========================================================
+    // 11. UPDATE DOCTOR PROFILE
+    // =========================================================
+
+    @PutMapping("/profile")
+    public ResponseEntity<DoctorProfileResponse> updateProfile(
+            @RequestBody DoctorProfileRequest request) {
 
         return ResponseEntity.ok(
-                doctorDashboardService.updateProfile(
-                        doctorId,
-                        request
-                )
+                doctorDashboardService.updateProfile(request)
         );
     }
 }

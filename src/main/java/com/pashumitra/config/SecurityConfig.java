@@ -1,3 +1,4 @@
+
 package com.pashumitra.config;
 
 import com.pashumitra.security.JwtAuthenticationFilter;
@@ -31,30 +32,57 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
 
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource())
+                )
 
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
+                )
 
                 .authorizeHttpRequests(auth -> auth
 
-//                        .requestMatchers(
-//                                "/api/users/register",
-//                                "/api/users/login"
-//                        ).permitAll()
-                                .requestMatchers("/api/auth/**").permitAll()
+                        // ==============================
+                        // PUBLIC AUTHENTICATION
+                        // ==============================
+                        .requestMatchers("/api/auth/**")
+                        .permitAll()
 
+                        // ==============================
+                        // ADMIN AUTHENTICATION
+                        // ==============================
+
+                        // Admin Login - Public
+                        .requestMatchers("/api/admin/auth/login")
+                        .permitAll()
+
+                        // First Admin Registration - Public
+                        .requestMatchers("/api/admin/auth/register")
+                        .permitAll()
+
+                        // All other Admin APIs - ADMIN only
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("ADMIN")
+
+                        // FARMER
                         .requestMatchers("/api/farmer/**")
                         .hasRole("FARMER")
-
+                        // DOCTOR
                         .requestMatchers("/api/doctor/**")
                         .hasRole("DOCTOR")
+
+                        // OTHER REQUESTS
 
                         .anyRequest()
                         .authenticated()
                 )
+                // AUTHENTICATION PROVIDER
 
                 .authenticationProvider(authenticationProvider)
+
+                // JWT FILTER
 
                 .addFilterBefore(
                         jwtAuthenticationFilter,
@@ -64,29 +92,41 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // ==============================
+    // CORS CONFIGURATION
+    // ==============================
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
-        CorsConfiguration configuration = new CorsConfiguration();
+        CorsConfiguration configuration =
+                new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of("*"));
+        configuration.setAllowedOrigins(
+                List.of("*")
+        );
 
         configuration.setAllowedMethods(
                 List.of(
                         "GET",
                         "POST",
                         "PUT",
+                        "PATCH",
                         "DELETE",
                         "OPTIONS"
                 )
         );
 
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedHeaders(
+                List.of("*")
+        );
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration(
+                "/**",
+                configuration
+        );
 
         return source;
     }

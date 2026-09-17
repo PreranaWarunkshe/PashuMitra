@@ -15,6 +15,9 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
     Optional<UserEntity> findByEmail(String email);
 
     Optional<UserEntity> findByMobile(String mobile);
+    long countByRole(Role role);
+
+    long countByRoleAndActiveTrue(Role role);
 
     @Query("""
             SELECT u
@@ -40,6 +43,13 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     // UUID user_id
     Optional<UserEntity> findByUserIdAndDeletedFalse(UUID userId);
+
+
+    long countByDeletedFalse();
+
+    long countByRoleAndDeletedFalse(Role role);
+
+    long countByRoleAndActiveTrueAndDeletedFalse(Role role);
 
     @Query("""
             SELECT u

@@ -1,8 +1,7 @@
-
 package com.pashumitra.entity;
 
 import jakarta.persistence.*;
-        import lombok.*;
+import lombok.*;
 
 @Entity
 @Table(name = "animals")
@@ -34,25 +33,27 @@ public class AnimalEntity {
     @Column(nullable = false)
     private Double weight;
 
-    @Column(nullable = false)
-    private String color;
-
     @Column(nullable = false, unique = true)
     private String tagNumber;
 
     @Column(nullable = false)
     private String healthStatus;
 
+    // Yes / No
+    @Column(nullable = false)
+    private String vaccinated;
+
+    // Last vaccination date
+    private String vaccinationDate;
+
+    // Uploaded image URL/path
     private String photoUrl;
 
     @Column(nullable = false)
     @Builder.Default
     private Boolean deleted = false;
 
-    // Relationship with Farmer (User)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "farmer_id", nullable = false)
     private UserEntity farmer;
-
-
 }

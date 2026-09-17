@@ -1,4 +1,6 @@
 package com.pashumitra.security;
+
+import com.pashumitra.service.AdminUserDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,7 +22,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
+    // Existing Farmer/Doctor service
     private final CustomUserDetailsService customUserDetailsService;
+
+    // New Admin service
+    private final AdminUserDetailsService adminUserDetailsService;
+
 
     @Override
     protected void doFilterInternal(
@@ -30,8 +37,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
 
         final String authHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String username;
 
         // Authorization header nahi hai
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -39,37 +44,71 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Token nikalo
-        jwt = authHeader.substring(7);
+        // JWT token nikalo
+        final String jwt = authHeader.substring(7);
 
-        // Username extract karo
-        username = jwtService.extractUsername(jwt);
+        try {
 
-        // Agar username mil gaya aur user authenticate nahi hua
-        if (username != null &&
-                SecurityContextHolder.getContext().getAuthentication() == null) {
+            // JWT se username/email extract karo
+            final String username = jwtService.extractUsername(jwt);
 
-            UserDetails userDetails =
-                    customUserDetailsService.loadUserByUsername(username);
+            if (username != null &&
+                    SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            // Token validate karo
-            if (jwtService.isTokenValid(jwt, userDetails)) {
+                UserDetails userDetails;
 
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,
-                                userDetails.getAuthorities()
-                        );
+                // =====================================================
+                // ADMIN REQUEST
+                // =====================================================
 
-                authToken.setDetails(
-                        new WebAuthenticationDetailsSource()
-                                .buildDetails(request)
-                );
+                if (request.getRequestURI().startsWith("/api/admin/")) {
 
-                SecurityContextHolder.getContext()
-                        .setAuthentication(authToken);
+                    userDetails =
+                            adminUserDetailsService
+                                    .loadUserByUsername(username);
+
+                }
+
+                // =====================================================
+                // FARMER / DOCTOR REQUEST
+                // =====================================================
+
+                else {
+
+                    userDetails =
+                            customUserDetailsService
+                                    .loadUserByUsername(username);
+                }
+
+
+                // =====================================================
+                // VALIDATE JWT
+                // =====================================================
+
+                if (jwtService.isTokenValid(jwt, userDetails)) {
+
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails,
+                                    null,
+                                    userDetails.getAuthorities()
+                            );
+
+                    authToken.setDetails(
+                            new WebAuthenticationDetailsSource()
+                                    .buildDetails(request)
+                    );
+
+                    SecurityContextHolder.getContext()
+                            .setAuthentication(authToken);
+                }
             }
+
+        } catch (Exception e) {
+
+            // Invalid / expired token ke case mein
+            // request ko unauthenticated rehne do.
+            SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);

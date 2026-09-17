@@ -66,10 +66,17 @@ public class UserEntity {
     private boolean active;
 
     @Column(nullable = false)
+    private boolean blocked = false;
+
+    @Column(nullable = false)
     private boolean deleted;
 
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
+
+
+    @Column(name = "push_token", length = 500)
+    private String pushToken;
 
     @PrePersist
     public void prePersist() {

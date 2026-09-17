@@ -1,50 +1,35 @@
 package com.pashumitra.service;
-import com.pashumitra.dto.AppointmentRequest;
+import com.pashumitra.dto.AnimalResponse;
 import com.pashumitra.dto.AppointmentResponse;
 import com.pashumitra.dto.DoctorDashboardResponse;
-import com.pashumitra.dto.HealthRecordResponse;
+import com.pashumitra.dto.DoctorProfileRequest;
+import com.pashumitra.dto.DoctorProfileResponse;
+import com.pashumitra.dto.HealthHistoryResponse;
+import com.pashumitra.dto.HealthReportResponse;
 
 import java.util.List;
 
 public interface DoctorDashboardService {
-    // DOCTOR DASHBOARD
-    DoctorDashboardResponse getDashboard(String doctorId);
 
-    // Get all appointments of doctor
-    List<AppointmentResponse> getAppointments(String doctorId);
+    DoctorDashboardResponse getDashboard();
 
-    // Get single appointment
-    AppointmentResponse getAppointmentById(Long appointmentId);
+    List<AppointmentResponse> getAppointments();
 
-    // Accept appointment
-    AppointmentResponse acceptAppointment(Long appointmentId);
+    AppointmentResponse getAppointmentById(Long id);
 
-    // Reject appointment
-    AppointmentResponse rejectAppointment(Long appointmentId);
+    AppointmentResponse acceptAppointment(Long id);
 
-    // Reschedule appointment
-    AppointmentResponse rescheduleAppointment(
-            Long appointmentId,
-            AppointmentRequest request
-    );
+    AppointmentResponse rejectAppointment(Long id);
 
-    // Complete appointment
-    AppointmentResponse completeAppointment(Long appointmentId);
+    AppointmentResponse completeAppointment(Long id);
 
-    // Get health records of logged-in doctor
-    List<HealthRecordResponse> getHealthRecords(String doctorId);
+    AnimalResponse getAnimalDetails(Long animalId);
 
-    // Get health records of particular animal
-    List<HealthRecordResponse> getAnimalHealthRecords(
-            Long animalId
-    );
+    List<HealthHistoryResponse> getHealthHistory(Long animalId);
 
-    // Get doctor profile
-    Object getProfile(String doctorId);
+    List<HealthReportResponse> getHealthReports();
 
-    // Update doctor profile
-    Object updateProfile(
-            String doctorId,
-            Object request
-    );
+    DoctorProfileResponse getProfile();
+
+    DoctorProfileResponse updateProfile(DoctorProfileRequest request);
 }

@@ -20,7 +20,6 @@ public class FarmerDashboardMapper {
                 .age(animal.getAge())
                 .gender(animal.getGender())
                 .weight(animal.getWeight())
-                .color(animal.getColor())
                 .tagNumber(animal.getTagNumber())
                 .healthStatus(animal.getHealthStatus())
                 .photoUrl(animal.getPhotoUrl())
@@ -134,18 +133,18 @@ public class FarmerDashboardMapper {
 
     //  Notification
 
-    public NotificationResponse toNotificationResponse(
-            NotificationEntity notification) {
-
-        return NotificationResponse.builder()
-                .id(notification.getId())
-                .title(notification.getTitle())
-                .message(notification.getMessage())
-                .isRead(notification.isRead())
-                .createdAt(notification.getCreatedAt())
-
-                .build();
-    }
+//    public NotificationResponse toNotificationResponse(
+//            NotificationEntity notification) {
+//
+//        return NotificationResponse.builder()
+//                .id(notification.getId())
+//                .title(notification.getTitle())
+//                .message(notification.getMessage())
+//                .isRead(notification.isRead())
+//                .createdAt(notification.getCreatedAt())
+//
+//                .build();
+//    }
 
 
     // Profile

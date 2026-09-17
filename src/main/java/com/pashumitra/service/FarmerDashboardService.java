@@ -71,11 +71,11 @@ public interface FarmerDashboardService {
 
 //    // Notifications
 
-    List<NotificationResponse> getNotifications(String userId);
-
-    ApiResponse markNotificationAsRead(Long notificationId);
-
-    ApiResponse deleteNotification(Long notificationId);
+//    List<NotificationResponse> getNotifications(String userId);
+//
+//    ApiResponse markNotificationAsRead(Long notificationId);
+//
+//    ApiResponse deleteNotification(Long notificationId);
 
 //    // Profile
 
